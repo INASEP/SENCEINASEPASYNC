@@ -1674,9 +1674,9 @@ function senceBloque(c) {
     return `<div style="border:2px solid #003087;border-radius:10px;padding:12px 14px;background:#f8fbff;margin-bottom:14px">
         <div style="font-size:14px;font-weight:700;color:#003087;margin-bottom:4px">🇨🇱 Datos SENCE del curso</div>
         <small style="display:block;margin-bottom:8px;color:var(--text-mid)">Franquicia Tributaria (línea 3), autoaprendizaje: sin profesor ni moderador. El alumno inicia y cierra sesión en SENCE con ClaveÚnica; no se envía información al SIC.</small>
-        <div class="form-group"><label>CodSENCE * (10 caracteres)</label>
+        <div class="form-group"><label>CodSENCE (10 caracteres) — puedes dejarlo vacío y completarlo después</label>
             <input type="text" id="courseCodSence" maxlength="10" value="${escHtml(c ? c.codSence || '' : '')}" style="font-family:'DM Mono',monospace"></div>
-        <div class="form-group"><label>Código del Curso * (7 a 50 caracteres)</label>
+        <div class="form-group"><label>Código del Curso (7 a 50 caracteres) — puedes dejarlo vacío y completarlo después</label>
             <input type="text" id="courseCodigoCurso" maxlength="50" value="${escHtml(c ? c.codigoCurso || '' : '')}" style="font-family:'DM Mono',monospace"></div>
         <div class="form-group"><label>Horas cronológicas de conexión requeridas *</label>
             <input type="number" id="courseHoras" min="0.5" max="2000" step="0.5" value="${c && c.horasRequeridas ? escHtml(String(c.horasRequeridas)) : ''}" placeholder="Ej: 20">
@@ -1808,7 +1808,8 @@ async function senceRenderPanel(courseId, c) {
         : `
             ${att && att.estadoSesion === 'error' ? `<div class="attendance-status pending"><div class="attendance-dot dot-orange"></div><div><strong>Último intento con error ${escHtml(att.ultimoError || '')}:</strong> ${escHtml(SENCE_GLOSAS[att.ultimoError] || 'Revisa tus datos e inténtalo nuevamente.')}</div></div>` : ''}
             <div class="attendance-status pending"><div class="attendance-dot dot-orange"></div><div><strong>Para estudiar debes iniciar sesión SENCE.</strong> Serás llevado al sitio de SENCE para ingresar con ${test ? '<strong>tu RUN y Clave SENCE (CUS)</strong> — <em>ambiente de pruebas</em>' : '<strong>tu RUN y ClaveÚnica</strong> (<a href="https://claveunica.gob.cl/" target="_blank" rel="noopener">¿olvidaste tu clave?</a>)'}. Usa el RUN de tu perfil: <strong>${escHtml(rut || '—')}</strong>. Al terminar volverás a este curso.</div></div>
-            <button class="btn btn-sence" id="btnSenceIni" ${rut ? '' : 'disabled'} onclick="iniciarSesionSence('${courseId}')">🇨🇱 Iniciar Sesión SENCE con ClaveÚnica</button>`}
+            ${c.codSence && c.codigoCurso ? '' : '<div class="attendance-status pending"><div class="attendance-dot dot-orange"></div><div><strong>Este curso aún no está habilitado.</strong> Estará disponible cuando INASEP cargue sus códigos SENCE.</div></div>'}
+            <button class="btn btn-sence" id="btnSenceIni" ${rut && c.codSence && c.codigoCurso ? '' : 'disabled'} onclick="iniciarSesionSence('${courseId}')">🇨🇱 Iniciar Sesión SENCE con ClaveÚnica</button>`}
         </div></div>`;
     if (abierta) { startHeartbeat(att.id); senceStartClock(att); } else senceStopClock();
     try { await senceArrancarHoras(courseId, c, true); } catch (e) {}
@@ -2339,7 +2340,8 @@ async function saveCourse(id) {
     const esSence = true;
     const codSence = esSence ? document.getElementById('courseCodSence').value.trim() : '';
     const codigoCurso = esSence ? document.getElementById('courseCodigoCurso').value.trim() : '';
-    if (esSence) { await loadSenceConfig(); const eS = validarCamposSence(codSence, codigoCurso); if (eS) return toast('⚠️ ' + eS); }
+    /* Los códigos SENCE pueden cargarse después: solo se validan si se escribió alguno */
+    if (codSence || codigoCurso) { await loadSenceConfig(); const eS = validarCamposSence(codSence, codigoCurso); if (eS) return toast('⚠️ ' + eS); }
     const horasRequeridas = Number(document.getElementById('courseHoras').value);
     if (!(horasRequeridas > 0 && horasRequeridas <= 2000)) return toast('⚠️ Indica las horas cronológicas requeridas (entre 0,5 y 2000).');
     Object.assign(data, { sence: esSence, codSence, codigoCurso, lineaCapacitacion: esSence ? 3 : null, horasRequeridas });
