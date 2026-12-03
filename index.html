@@ -150,6 +150,13 @@
             letter-spacing: 0.4px;
             text-transform: uppercase;
         }
+        .auth-logos { display:flex; align-items:center; justify-content:center; gap:18px; flex-wrap:wrap; }
+        .auth-logos .sep { width:1px; height:56px; background:var(--green-200); }
+        .auth-logos img.sence { height:62px; }
+        .auth-tag { display:inline-block; margin-top:12px; padding:4px 12px; border-radius:20px; background:var(--green-50); border:1px solid var(--green-200); color:var(--green-700); font-size:11.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; }
+        .auth-card { border-top:5px solid var(--green-400); }
+        .sidebar-sence { margin:10px 14px 0; background:#fff; border-radius:10px; padding:8px 10px; text-align:center; }
+        .sidebar-sence img { max-width:100%; height:38px; object-fit:contain; }
         .auth-card h2 {
             font-size: 19px;
             font-weight: 700;
@@ -1316,7 +1323,57 @@
         .dot-green { background:var(--success); animation:blinkBadge 2s ease infinite; }
         .dot-orange { background:var(--warning); animation:blinkBadge 2s ease infinite; }
         @media (max-width:600px){ .sence-info-grid{grid-template-columns:1fr 1fr} .timer-display{font-size:24px} .sence-panel-body{padding:14px} }
-    </style>
+    
+        /* ═══ Tema INASEP (verde bosque + dorado del escudo) ═══ */
+        :root {
+            --green-900:#0e1d12; --green-800:#172d1c; --green-700:#21402a; --green-600:#2b5236;
+            --green-500:#2f6b41; --green-400:#2f6b41; --green-300:#5b9a6d; --green-200:#a9d1b4; --green-100:#dcefe1; --green-50:#f3f8f4;
+            --primary:#21402a; --primary-dark:#172d1c; --primary-light:#3a7a4e;
+            --gold:#f2c200; --gold-dark:#c99f00; --accent:#f2c200;
+            --sidebar-bg:#0e1d12; --sidebar-nav:#172d1c; --sidebar-hover:#1d3724;
+            --bg:#f5f7f4;
+        }
+        .btn-primary { background:linear-gradient(135deg,#21402a,#2f6b41); }
+        .btn-primary:hover { background:linear-gradient(135deg,#172d1c,#21402a); box-shadow:0 4px 16px rgba(33,64,42,.4); }
+        .sidebar { border-right:3px solid var(--gold); }
+        .sidebar-nav a.active { background:rgba(242,194,0,.10); border-left-color:var(--gold); }
+        .sidebar-nav a.active .nav-icon { filter:none; }
+        .role-admin { background:rgba(242,194,0,.18); color:var(--gold); }
+        .role-student { background:rgba(242,194,0,.12); color:#f6d44d; }
+        .page-header h2 { color:var(--green-800); }
+        .card { border-top:3px solid transparent; }
+        .card:hover { border-top-color:rgba(242,194,0,.0); }
+        .progress > span, .progress span { background:linear-gradient(90deg,#2f6b41,var(--gold)); }
+        input:focus, textarea:focus, select:focus { border-color:var(--green-500) !important; box-shadow:0 0 0 3px rgba(242,194,0,.25) !important; outline:none; }
+        /* Login */
+        .auth-wrap { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); padding:0; align-items:stretch;
+            background:radial-gradient(1200px 600px at 15% 20%, #21402a 0%, transparent 60%), linear-gradient(160deg,#0e1d12 0%,#172d1c 60%,#0e1d12 100%); }
+        .auth-hero { display:flex; flex-direction:column; justify-content:center; padding:48px 6vw; color:#fff; }
+        .hero-logo { height:190px; width:auto; align-self:flex-start; margin-bottom:14px; filter:drop-shadow(0 8px 20px rgba(0,0,0,.45)); }
+        .hero-inst { font-size:12.5px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--gold); }
+        .hero-line { width:64px; height:4px; border-radius:2px; background:var(--gold); margin:16px 0 22px; }
+        .auth-hero h1 { font-size:clamp(30px,3.6vw,46px); line-height:1.1; font-weight:800; letter-spacing:-.5px; margin-bottom:22px; }
+        .auth-hero h1 span { color:var(--gold); }
+        .hero-list { list-style:none; display:grid; gap:11px; margin-bottom:30px; max-width:440px; }
+        .hero-list li { position:relative; padding-left:28px; font-size:14.5px; color:rgba(255,255,255,.82); }
+        .hero-list li::before { content:'✓'; position:absolute; left:0; top:0; width:19px; height:19px; border-radius:50%; background:rgba(242,194,0,.18); color:var(--gold); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+        .hero-sence { align-self:flex-start; background:#fff; border-radius:12px; padding:10px 18px; box-shadow:0 6px 20px rgba(0,0,0,.3); }
+        .hero-sence img { height:38px; display:block; }
+        .auth-wrap .auth-card { align-self:center; justify-self:center; margin:24px; border-top:5px solid var(--gold); box-shadow:0 30px 80px rgba(0,0,0,.5); }
+        .auth-card h2 { color:var(--green-800); }
+        .auth-tag { background:var(--green-800); border:none; color:var(--gold); }
+        .only-mobile { display:none; }
+        .auth-wrap .auth-logos { flex-wrap:nowrap; gap:14px; }
+        .auth-wrap .auth-logos img { height:72px; max-width:46%; }
+        .auth-wrap .auth-logos img.sence { height:40px; }
+        .auth-wrap .auth-logos .sep { height:44px; }
+        @media (max-width:900px) {
+            .auth-wrap { grid-template-columns:1fr; padding:20px 14px; }
+            .auth-hero { display:none; }
+            .only-mobile { display:block; }
+            .auth-wrap .auth-card { margin:0 auto; }
+        }
+</style>
 </head>
 <body>
 
@@ -1349,10 +1406,27 @@
      ║  SECCIÓN AUTH                   ║
      ╚══════════════════════════════════╝ -->
 <div id="authSection" class="auth-wrap">
+    <div class="auth-hero">
+        <img class="hero-logo" src="logo.png" alt="INASEP" onerror="this.style.display='none'">
+        <div class="hero-inst">Instituto Nacional de Seguridad Privada</div>
+        <div class="hero-line"></div>
+        <h1>Asincrónico<br><span>SENCE Online</span></h1>
+        <ul class="hero-list">
+            <li>Cursos 100% online con Franquicia Tributaria</li>
+            <li>Estudia a tu ritmo, a la hora que quieras</li>
+            <li>Asistencia registrada con ClaveÚnica SENCE</li>
+            <li>Diploma digital verificable al aprobar</li>
+        </ul>
+        <div class="hero-sence"><img src="logo-sence.png" alt="SENCE" onerror="this.parentElement.style.display='none'"></div>
+    </div>
     <div class="auth-card">
-        <div class="auth-logo">
-            <img id="logoAuth" src="logo.png" alt="INASEP" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\'font-size:48px;font-weight:800;color:#4a8c5c;letter-spacing:2px\'>INASEP</div><div class=\'brand\'>Instituto Nacional de Seguridad Privada</div>'">
-            <div class="brand">Instituto Nacional de Seguridad Privada</div>
+        <div class="auth-logo only-mobile">
+            <div class="auth-logos">
+                <img id="logoAuth" src="logo.png" alt="INASEP" onerror="this.style.display='none'">
+                <span class="sep"></span>
+                <img class="sence" src="logo-sence.png" alt="SENCE" onerror="this.style.display='none'">
+            </div>
+            <span class="auth-tag">Asincrónico SENCE Online</span>
         </div>
 
         <div id="alertAuth" class="alert"></div>
@@ -1390,6 +1464,7 @@
                 <span id="sidebarRole" class="role-badge"></span>
             </div>
         </div>
+        <div class="sidebar-sence" id="sidebarSence"><img src="logo-sence.png" alt="SENCE" onerror="document.getElementById('sidebarSence').style.display='none'"></div>
         <div class="sidebar-user">
             <div id="sidebarName" class="user-name"></div>
             <div id="sidebarEmail" class="user-email"></div>
@@ -1520,7 +1595,7 @@ let currentRoute = '';
    · Cursos sin SENCE: comportamiento idéntico al anterior.
 ════════════════════════════════════════════════════════════════ */
 /* ⚠️ Cambia esta URL por la de TU Worker de Cloudflare (ver worker-lms.js) */
-const WORKER_URL = 'https://sence-online-asincronico.inasep.workers.dev/';
+const WORKER_URL = 'https://lms-sence-proxy.inasep.workers.dev';
 
 async function workerFetch(path, options = {}) {
     if (!currentUser) throw new Error('No hay usuario autenticado');
