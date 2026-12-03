@@ -1595,7 +1595,7 @@ let currentRoute = '';
    · Cursos sin SENCE: comportamiento idéntico al anterior.
 ════════════════════════════════════════════════════════════════ */
 /* ⚠️ Cambia esta URL por la de TU Worker de Cloudflare (ver worker-lms.js) */
-const WORKER_URL = 'https://lms-sence-proxy.inasep.workers.dev';
+const WORKER_URL = 'https://sence-online-asincronico.inasep.workers.dev';
 
 async function workerFetch(path, options = {}) {
     if (!currentUser) throw new Error('No hay usuario autenticado');
