@@ -1832,6 +1832,7 @@ async function iniciarSesionSence(courseId) {
         const res = await workerFetch('/api/sence/iniciar', { method: 'POST', body: JSON.stringify({ courseId }) });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || ('Error del servidor (' + res.status + ')'));
+        if (data.simulado) { toast('🧪 Sesión de PRUEBA abierta (sin pasar por SENCE).', 'success'); handleRoute(); return; }
         toast('🇨🇱 Redirigiendo a SENCE para ingresar con ClaveÚnica...', 'success');
         senceSubmitForm(data.action, data.fields);
     } catch (e) {
@@ -1842,12 +1843,13 @@ async function iniciarSesionSence(courseId) {
 async function cerrarSesionSence(sessionId) {
     if (!sessionId) return;
     if (!await loadSenceConfig()) return;
-    if (!confirm('¿Confirmas cerrar tu sesión SENCE? Serás llevado a SENCE para ingresar nuevamente con ClaveÚnica y registrar el cierre.')) return;
+    if (!confirm('¿Confirmas cerrar tu sesión SENCE? Si es una sesión real, serás llevado a SENCE para ingresar nuevamente con ClaveÚnica y registrar el cierre.')) return;
     try {
         const res = await workerFetch('/api/sence/cerrar', { method: 'POST', body: JSON.stringify({ sessionId }) });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || ('Error del servidor (' + res.status + ')'));
         stopHeartbeat(); senceStopClock(); if (_horasTimer) { clearInterval(_horasTimer); _horasTimer = null; }
+        if (data.simulado) { toast('🧪 Sesión de prueba cerrada.', 'success'); handleRoute(); return; }
         toast('🇨🇱 Redirigiendo a SENCE para cerrar tu sesión...', 'success');
         senceSubmitForm(data.action, data.fields);
     } catch (e) { toast('❌ ' + e.message); }
