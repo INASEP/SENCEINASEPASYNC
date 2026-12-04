@@ -3130,6 +3130,27 @@ function quizPlantillaXlsx() {
     ws['!cols'] = [{ wch: 70 }, { wch: 12 }, { wch: 50 }];
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Hoja1'); XLSX.writeFile(wb, 'plantilla-preguntas.xlsx');
 }
+async function quizLeerXlsx(f) {
+    if (!window.XLSX) throw new Error('No se pudo cargar el lector de Excel. Revisa tu conexión.');
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', blankrows: false });
+    const norm = v => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    let ini = 0, cP = 0, cR = 1, cE = 2;
+    const h = (rows[0] || []).map(norm);
+    if (h.some(x => x.startsWith('pregunta'))) {
+        ini = 1; cP = h.findIndex(x => x.startsWith('pregunta')); const r = h.findIndex(x => x.startsWith('respuesta')); const e = h.findIndex(x => x.startsWith('explicaci'));
+        if (r >= 0) cR = r; if (e >= 0) cE = e; else cE = -1;
+    }
+    const ok = [], malas = [];
+    rows.slice(ini).forEach((r, i) => {
+        const q = String(r[cP] == null ? '' : r[cP]).trim(); if (!q) return;
+        const a = norm(r[cR]);
+        const v = ['verdadero', 'v', 'true', '1', 'si', 'x'].includes(a) ? true : ['falso', 'f', 'false', '0', 'no'].includes(a) ? false : null;
+        if (v === null) { malas.push(i + 1 + ini); return; }
+        ok.push({ question: q.slice(0, 1000), correctAnswer: v, explanation: cE >= 0 ? String(r[cE] == null ? '' : r[cE]).trim().slice(0, 500) : '' });
+    });
+    return { ok, malas };
+}
 async function quizImportarXlsx(input) {
     const f = input.files && input.files[0]; input.value = '';
     if (!f) return;
@@ -3160,6 +3181,84 @@ async function quizImportarXlsx(input) {
         cont.querySelectorAll('.quiz-question .btn-danger').forEach(b => b.disabled = false);
         toast(`✅ ${ok.length} pregunta(s) cargadas${malas.length ? `. Filas ignoradas por respuesta no válida: ${malas.slice(0, 15).join(', ')}` : ''}. Revisa y guarda el examen.`, malas.length ? '' : 'success');
     } catch (e) { toast('❌ No se pudo leer el archivo: ' + e.message); }
+}
+
+
+/* ── Examen con BANCO de preguntas (se sortean N por intento) ── */
+async function showBancoModal(courseId, quizData = null) {
+    const isEdit = !!quizData;
+    window._banco = { questions: [] };
+    if (isEdit) {
+        try { const b = await db.collection('quizBancos').doc(quizData.id).get(); if (b.exists) window._banco.questions = (b.data().questions || []).map(x => ({ question: x.question, correctAnswer: x.answer === true, explanation: x.explanation || '' })); } catch (e) { return writeError(e); }
+    }
+    openModal(`
+        <h3>${isEdit ? 'Editar Examen con Banco' : 'Nuevo Examen con Banco de Preguntas'}</h3>
+        <div class="form-group"><label>Título del examen *</label><input type="text" id="bcTitle" value="${isEdit ? escHtml(quizData.title) : ''}" placeholder="Ej: Evaluación final"></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div class="form-group" style="flex:1;min-width:150px"><label>Preguntas por intento *</label><input type="number" id="bcCant" min="1" max="200" value="${isEdit && quizData.cantidad ? Number(quizData.cantidad) : 50}"></div>
+            <div class="form-group" style="flex:1;min-width:150px"><label>Tiempo (minutos, 0 = sin límite)</label><input type="number" id="bcMin" min="0" max="600" value="${isEdit && quizData.minutos != null ? Number(quizData.minutos) : 60}"></div>
+        </div>
+        <div class="card" style="background:var(--green-50);border:1px dashed var(--green-300);padding:12px 14px;margin-bottom:12px">
+            <strong style="font-size:13.5px">📚 Banco de preguntas: <span id="bcCount">0</span> cargadas</strong>
+            <p style="font-size:12.5px;color:var(--text-mid);margin:4px 0 8px">Excel con columnas <b>Pregunta</b>, <b>Respuesta</b> (Verdadero/Falso) y <b>Explicación</b> (opcional). Cada alumno recibe preguntas distintas, sorteadas por el servidor; en el 2.º intento no se repiten.</p>
+            <div class="flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-sm btn-primary" onclick="bancoElegir('reemplazar')">📂 Cargar Excel (reemplaza el banco)</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="bancoElegir('agregar')">➕ Agregar desde Excel</button>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="quizPlantillaXlsx()">⬇ Plantilla</button>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="bancoDescargar()">⬇ Descargar banco</button>
+            </div>
+            <input type="file" id="bcFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="bancoCargar(this)">
+            <div id="bcMsg" style="font-size:12.5px;margin-top:8px"></div>
+        </div>
+        <div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="saveBanco('${isEdit ? quizData.id : ''}','${courseId}')">${isEdit ? 'Guardar' : 'Crear examen'}</button></div>`);
+    bancoPintar();
+}
+function bancoPintar() { const e = document.getElementById('bcCount'); if (e) e.textContent = window._banco.questions.length; }
+let _bancoModo = 'reemplazar';
+function bancoElegir(m) { _bancoModo = m; document.getElementById('bcFile').click(); }
+async function bancoCargar(input) {
+    const f = input.files && input.files[0]; input.value = ''; if (!f) return;
+    try {
+        const { ok, malas } = await quizLeerXlsx(f);
+        if (!ok.length) return toast('⚠️ No se encontraron preguntas válidas. Revisa que la columna Respuesta diga Verdadero o Falso.');
+        if (_bancoModo === 'reemplazar') window._banco.questions = ok; else window._banco.questions = window._banco.questions.concat(ok);
+        if (window._banco.questions.length > 2000) window._banco.questions.length = 2000;
+        bancoPintar();
+        const m = document.getElementById('bcMsg');
+        if (m) m.innerHTML = `✅ ${ok.length} pregunta(s) leídas${malas.length ? ` · <span style="color:#b45309">filas ignoradas por respuesta no válida: ${malas.slice(0, 15).join(', ')}</span>` : ''}. Recuerda guardar el examen.`;
+    } catch (e) { toast('❌ No se pudo leer el archivo: ' + e.message); }
+}
+function bancoDescargar() {
+    if (!window.XLSX) return toast('⚠️ No se pudo cargar el lector de Excel.');
+    const qs = window._banco.questions; if (!qs.length) return toast('El banco está vacío.');
+    const ws = XLSX.utils.aoa_to_sheet([['Pregunta', 'Respuesta', 'Explicación']].concat(qs.map(q => [q.question, q.correctAnswer ? 'Verdadero' : 'Falso', q.explanation || ''])));
+    ws['!cols'] = [{ wch: 70 }, { wch: 12 }, { wch: 50 }];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Hoja1'); XLSX.writeFile(wb, 'banco-preguntas.xlsx');
+}
+async function saveBanco(quizId, courseId) {
+    const title = document.getElementById('bcTitle').value.trim();
+    const cantidad = Math.floor(Number(document.getElementById('bcCant').value) || 0);
+    const minutos = Math.max(0, Math.min(600, Math.floor(Number(document.getElementById('bcMin').value) || 0)));
+    const qs = window._banco.questions;
+    if (title.length < 3) return toast('⚠️ El título es obligatorio (mín. 3 caracteres).');
+    if (cantidad < 1 || cantidad > 200) return toast('⚠️ Preguntas por intento: entre 1 y 200.');
+    if (qs.length < cantidad) return toast(`⚠️ El banco tiene ${qs.length} preguntas y pides ${cantidad} por intento. Carga más preguntas.`);
+    if (qs.length < cantidad * 2) { if (!confirm(`El banco (${qs.length}) es menor que el doble de las preguntas por intento (${cantidad * 2}): en el 2.º intento se repetirán algunas preguntas. ¿Guardar igual?`)) return; }
+    const mala = qs.findIndex(q => !q.question || q.question.trim().length < 5);
+    if (mala >= 0) return toast(`⚠️ La pregunta ${mala + 1} es demasiado corta.`);
+    const btn = document.querySelector('[onclick*="saveBanco"]'); setLoading(btn, true);
+    try {
+        const ts = firebase.firestore.FieldValue.serverTimestamp();
+        const ref = quizId ? db.collection('quizzes').doc(quizId) : db.collection('quizzes').doc();
+        const meta = { title, courseId, modo: 'banco', cantidad, minutos, totalBanco: qs.length, questions: [], updatedAt: ts };
+        const bank = { courseId, questions: qs.map(q => ({ question: q.question, answer: q.correctAnswer === true, explanation: q.explanation || '' })), updatedAt: ts };
+        const b = db.batch();
+        if (quizId) b.update(ref, meta); else b.set(ref, { ...meta, active: true, createdAt: ts });
+        b.set(db.collection('quizBancos').doc(ref.id), bank);
+        await b.commit();
+        closeModal(); toast('✅ Examen con banco guardado.', 'success'); handleRoute();
+    } catch (e) { writeError(e); setLoading(btn, false); }
 }
 
 function addQuizQuestion() {
@@ -3234,6 +3333,7 @@ async function saveQuiz(quizId, courseId) {
 async function editQuiz(qId, cId) {
     const [d, k] = await Promise.all([db.collection('quizzes').doc(qId).get(), db.collection('quizKeys').doc(qId).get()]);
     if (!d.exists) return;
+    if (d.data().modo === 'banco') return showBancoModal(cId, { id: qId, ...d.data() });
     const ans = k.exists ? (k.data().answers || []) : [];
     const exps = k.exists ? (k.data().explanations || []) : [];
     const qs = (d.data().questions || []).map((q, i) => ({ ...q, ...(typeof ans[i] === 'boolean' ? { correctAnswer: ans[i] } : {}), explanation: exps[i] || '' }));
@@ -3247,6 +3347,7 @@ async function deleteQuiz(qId, cId) {
     rSnap.docs.forEach(d => batch.delete(d.ref));
     batch.delete(db.collection('quizzes').doc(qId));
     batch.delete(db.collection('quizKeys').doc(qId));
+    batch.delete(db.collection('quizBancos').doc(qId));
     await batch.commit();
     handleRoute();
 }
@@ -4223,7 +4324,7 @@ async function renderStudentCourseDetail(container, courseId) {
                     <div style="flex:1">
                         <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
                             <strong>${escHtml(q.title)}</strong>
-                            <span class="badge badge-orange">${q.questions?.length || 0} preguntas</span>${mins ? `<span class="badge badge-blue">⏱ ${mins} min</span>` : ''}
+                            <span class="badge badge-orange">${q.modo === 'banco' ? (q.cantidad || 0) : (q.questions?.length || 0)} preguntas</span>${mins ? `<span class="badge badge-blue">⏱ ${mins} min</span>` : ''}
                         </div>
                         ${best ? `
                             <div style="font-size:13px;color:var(--text-mid)">
@@ -4379,7 +4480,7 @@ async function renderStudentQuiz(container, courseId, quizId) {
         return;
     }
     /* Examen de a una pregunta por pantalla (las respuestas quedan en memoria; el Worker corrige al enviar) */
-    const qs = quiz.questions || [];
+    const qs = Array.isArray(ini.preguntas) ? ini.preguntas : (quiz.questions || []);
     window._quizState = { quizId, courseId, qs, i: 0, ans: qs.map(() => null), deadline: ini.minutos > 0 ? Date.now() + ini.restanteSeg * 1000 : 0 };
     const skey = 'qz_' + currentUser.uid + '_' + quizId;
     try { const sv = JSON.parse(sessionStorage.getItem(skey) || 'null'); if (ini.reanudado && Array.isArray(sv) && sv.length === qs.length) window._quizState.ans = sv; else sessionStorage.removeItem(skey); } catch (e) {}
@@ -4474,7 +4575,7 @@ async function submitQuiz(quizId, courseId) {
         setTimeout(() => navigate('student/courses/' + courseId), 1200);
         return;
     }
-    const questions = quiz.questions || [];
+    const questions = (window._quizState && window._quizState.quizId === quizId) ? window._quizState.qs : (quiz.questions || []);
 
     /* La corrección, el límite de intentos y el guardado los hace el Worker (el navegador no ve las respuestas correctas) */
     const st0 = window._quizState;
@@ -5187,7 +5288,7 @@ async function renderAdminDashboard(container) {
     if (noCourse) alerts.push({ t: 'warn', m: `<strong>${noCourse}</strong> alumno${noCourse > 1 ? 's' : ''} sin cursos asignados.` });
     const emptyCourses = activeCourses.filter(c => !activeLessons.some(l => l.courseId === c.id));
     if (emptyCourses.length) alerts.push({ t: 'warn', m: `Cursos habilitados sin lecciones activas: <strong>${emptyCourses.map(c => escHtml(c.title)).join(', ')}</strong>.` });
-    const emptyQuizzes = activeQuizzes.filter(q => !(q.questions || []).length);
+    const emptyQuizzes = activeQuizzes.filter(q => !(q.modo === 'banco' ? q.totalBanco : (q.questions || []).length));
     if (emptyQuizzes.length) alerts.push({ t: 'warn', m: `<strong>${emptyQuizzes.length}</strong> examen${emptyQuizzes.length > 1 ? 'es' : ''} habilitado${emptyQuizzes.length > 1 ? 's' : ''} sin preguntas.` });
     const offCourses = courses.length - activeCourses.length;
     if (offCourses) alerts.push({ t: 'info', m: `<strong>${offCourses}</strong> curso${offCourses > 1 ? 's' : ''} deshabilitado${offCourses > 1 ? 's' : ''} (oculto${offCourses > 1 ? 's' : ''} para los alumnos).` });
@@ -5622,7 +5723,8 @@ async function renderAdminQuizzes(container, courseId) {
                 <p class="breadcrumb"><a href="#admin/courses">Cursos</a> /
                     <a href="#admin/courses/${courseId}">${escHtml(cTitle)}</a> / Exámenes</p>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="showQuizModal('${courseId}')">+ Nuevo Examen</button>
+            <div class="flex gap-2 flex-wrap"><button class="btn btn-outline btn-sm" onclick="showBancoModal('${courseId}')">📚 Nuevo examen con banco</button>
+            <button class="btn btn-primary btn-sm" onclick="showQuizModal('${courseId}')">+ Nuevo Examen</button></div>
         </div>
         <div id="adminQuizzesList">${loadingBlock()}</div>`;
 
@@ -5646,7 +5748,7 @@ async function renderAdminQuizzes(container, courseId) {
             <div class="flex justify-between items-center flex-wrap gap-3">
                 <div class="dim" style="flex:1;min-width:220px">
                     <strong style="font-size:15px">${escHtml(q.title)}</strong>
-                    <span class="badge badge-blue" style="margin-left:8px">${(q.questions || []).length} preguntas</span>
+                    <span class="badge badge-blue" style="margin-left:8px">${q.modo === 'banco' ? '📚 Banco de ' + (q.totalBanco || 0) + ' · ' + (q.cantidad || 0) + ' por intento' : (q.questions || []).length + ' preguntas'}</span>${Number(q.minutos) > 0 ? `<span class="badge badge-orange" style="margin-left:6px">⏱ ${Number(q.minutos)} min</span>` : ''}
                     <div class="course-meta"><span>📨 ${rs.length} intentos</span><span>📈 Promedio ${avg}</span><span>✅ Aprobación ${ok}</span></div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
@@ -5684,6 +5786,7 @@ async function duplicateQuiz(quizId, courseId) {
         const b = db.batch();
         b.set(nr, { ...doc.data(), title: ((doc.data().title || 'Examen') + ' (copia)').slice(0, 200), active: false, createdAt: ts, updatedAt: ts });
         if (kDoc.exists) b.set(db.collection('quizKeys').doc(nr.id), { ...kDoc.data(), updatedAt: ts });
+        if (doc.data().modo === 'banco') { const bk = await db.collection('quizBancos').doc(quizId).get(); if (bk.exists) b.set(db.collection('quizBancos').doc(nr.id), { ...bk.data(), updatedAt: ts }); }
         await b.commit();
         toast('✅ Examen duplicado (deshabilitado).', 'success');
         handleRoute();
