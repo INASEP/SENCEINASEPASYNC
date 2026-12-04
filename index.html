@@ -1436,6 +1436,8 @@
         .as-act button { border:1px solid var(--border); background:#fff; border-radius:7px; padding:4px 8px; cursor:pointer; font-size:12px; margin-right:4px; }
         .as-act button:hover { background:var(--green-50); }
         @media print { .sidebar, .topbar, .toolbar, .no-print, .as-tabs, .mob-menu-btn { display:none !important; } .main-wrapper { margin:0 !important; } }
+        /* Lecciones: negritas y títulos heredan el color del texto (si el bloque es azul con texto blanco, se ve blanco) */
+        .lesson-content strong, .lesson-content b, .lesson-content h1, .lesson-content h2, .lesson-content h3 { color: inherit; }
 </style>
 </head>
 <body>
