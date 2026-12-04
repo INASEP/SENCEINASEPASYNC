@@ -30,6 +30,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Firebase SDKs — cargados desde dominio oficial de Google -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js" crossorigin="anonymous"></script>
@@ -1373,6 +1374,68 @@
             .only-mobile { display:block; }
             .auth-wrap .auth-card { margin:0 auto; }
         }
+
+        /* ═══ Login en cascada, centrado ═══ */
+        .auth-wrap { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 16px !important; }
+        .auth-hero { display:flex !important; flex-direction:column; align-items:center; text-align:center; padding:0 !important; margin-bottom:22px; }
+        .hero-logo { height:118px !important; align-self:center !important; margin-bottom:12px !important; }
+        .hero-inst { font-size:11.5px; letter-spacing:2.2px; }
+        .auth-hero h1 { font-size:clamp(26px,3vw,34px) !important; margin:10px 0 6px !important; }
+        .hero-sub { color:rgba(255,255,255,.72); font-size:14px; }
+        .auth-wrap .auth-card { margin:0 !important; align-self:auto !important; justify-self:auto !important; width:100%; max-width:420px; }
+        .only-mobile { display:none !important; }
+        .auth-foot { margin-top:22px; text-align:center; color:rgba(255,255,255,.65); font-size:12.5px; }
+        .auth-foot .hero-sence { display:inline-block; margin-bottom:8px; padding:8px 16px; }
+        .auth-foot .hero-sence img { height:32px; }
+        @media (max-width:900px) { .auth-hero { display:flex !important; } .hero-logo { height:92px !important; } }
+
+        /* ═══ Pulido general ═══ */
+        .stats-grid { grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); }
+        .stat-card { border-radius:12px; transition:transform .15s, box-shadow .15s; }
+        .stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+        .stat-card .stat-icon { width:40px; height:40px; display:flex; align-items:center; justify-content:center; font-size:20px; background:var(--green-50); border-radius:10px; margin-bottom:10px; }
+        .sidebar-top img { height:46px !important; width:auto !important; }
+        .sidebar-sence { margin:12px 16px 0; padding:6px 10px; }
+        .sidebar-sence img { height:30px; }
+        .topbar { box-shadow:0 1px 0 var(--border); }
+        .topbar-title { font-weight:700; letter-spacing:.2px; }
+        .page-header { padding-bottom:14px; margin-bottom:20px; border-bottom:1px solid var(--border); }
+        .card { border-radius:12px; }
+        th { position:sticky; top:0; background:#f3f7f4; font-size:11.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-mid); }
+        tbody tr:hover td { background:#f8fbf9; }
+        .btn { border-radius:8px; }
+        .badge { letter-spacing:.2px; }
+
+        /* ═══ Asistencia SENCE por curso ═══ */
+        .as-tabs { display:flex; gap:4px; border-bottom:2px solid var(--border); margin-bottom:18px; flex-wrap:wrap; }
+        .as-tab { background:none; border:0; padding:10px 18px; font:600 14px inherit; font-family:inherit; color:var(--text-mid); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; }
+        .as-tab.on { color:var(--green-800); border-bottom-color:var(--gold); }
+        .as-folders { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+        .as-folder { background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 20px; cursor:pointer; transition:.15s; position:relative; border-top:4px solid var(--green-500); }
+        .as-folder:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); }
+        .as-folder.pend { border-top-color:var(--warning); }
+        .as-folder h4 { font-size:16px; color:var(--green-800); margin:6px 0 8px; }
+        .as-folder .ic { font-size:26px; }
+        .as-mini { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; text-align:center; }
+        .as-mini div { background:var(--green-50); border-radius:8px; padding:8px 4px; }
+        .as-mini b { display:block; font-size:19px; color:var(--green-800); }
+        .as-mini span { font-size:10.5px; text-transform:uppercase; letter-spacing:.4px; color:var(--text-mid); }
+        .chip { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:700; white-space:nowrap; }
+        .chip.g { background:#e6f9ee; color:#1a7a3a; } .chip.b { background:#e6f0ff; color:#1a56db; } .chip.o { background:#fef3e6; color:#b45309; } .chip.r { background:#fdecea; color:#9b2335; } .chip.x { background:#eef1ee; color:#5a6b5f; }
+        .chip .dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
+        .chip.live .dot { animation:blinkBadge 1.6s ease infinite; }
+        .as-bar { height:8px; background:#e8efe9; border-radius:6px; overflow:hidden; min-width:90px; }
+        .as-bar span { display:block; height:100%; background:linear-gradient(90deg,#2f6b41,var(--gold)); }
+        .as-bar.done span { background:#27ae60; }
+        .as-head { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:6px; }
+        .page-header > div:first-child { min-width:0; flex:1 1 320px; } .page-header > .flex { flex-shrink:0; }
+        .main-wrapper, .main-content, #mainContent { min-width:0; max-width:100%; }
+        .table-wrap { max-width:100%; }
+        .as-table th, .as-table td { padding:10px 9px; } .as-table .as-bar { min-width:80px; } .as-act button { margin-right:2px; padding:4px 6px; }
+        .as-who { line-height:1.25; } .as-who small { color:var(--text-light); }
+        .as-act button { border:1px solid var(--border); background:#fff; border-radius:7px; padding:4px 8px; cursor:pointer; font-size:12px; margin-right:4px; }
+        .as-act button:hover { background:var(--green-50); }
+        @media print { .sidebar, .topbar, .toolbar, .no-print, .as-tabs, .mob-menu-btn { display:none !important; } .main-wrapper { margin:0 !important; } }
 </style>
 </head>
 <body>
@@ -1409,15 +1472,8 @@
     <div class="auth-hero">
         <img class="hero-logo" src="logo.png" alt="INASEP" onerror="this.style.display='none'">
         <div class="hero-inst">Instituto Nacional de Seguridad Privada</div>
-        <div class="hero-line"></div>
-        <h1>Asincrónico<br><span>SENCE Online</span></h1>
-        <ul class="hero-list">
-            <li>Cursos 100% online con Franquicia Tributaria</li>
-            <li>Estudia a tu ritmo, a la hora que quieras</li>
-            <li>Asistencia registrada con ClaveÚnica SENCE</li>
-            <li>Diploma digital verificable al aprobar</li>
-        </ul>
-        <div class="hero-sence"><img src="logo-sence.png" alt="SENCE" onerror="this.parentElement.style.display='none'"></div>
+        <h1>Asincrónico <span>SENCE Online</span></h1>
+        <p class="hero-sub">Capacitación e-learning con Franquicia Tributaria</p>
     </div>
     <div class="auth-card">
         <div class="auth-logo only-mobile">
@@ -1443,6 +1499,11 @@
             </div>
             <button class="btn btn-primary btn-primary-full" onclick="login()">Ingresar</button>
         </div>
+    </div>
+
+    <div class="auth-foot">
+        <div class="hero-sence"><img src="logo-sence.png" alt="SENCE" onerror="this.parentElement.style.display='none'"></div>
+        <p>Tu asistencia se registra en SENCE con ClaveÚnica</p>
     </div>
 </div>
 
@@ -1595,7 +1656,7 @@ let currentRoute = '';
    · Cursos sin SENCE: comportamiento idéntico al anterior.
 ════════════════════════════════════════════════════════════════ */
 /* ⚠️ Cambia esta URL por la de TU Worker de Cloudflare (ver worker-lms.js) */
-const WORKER_URL = 'https://sence-online-asincronico.inasep.workers.dev';
+const WORKER_URL = 'https://lms-sence-proxy.inasep.workers.dev';
 
 async function workerFetch(path, options = {}) {
     if (!currentUser) throw new Error('No hay usuario autenticado');
@@ -1730,7 +1791,7 @@ async function senceArrancarHoras(courseId, c, force) {
 function senceHorasChip() {
     let el = document.getElementById('horasChip');
     if (!_horas || !currentUser) { if (el) el.remove(); return; }
-    if (!el) { el = document.createElement('div'); el.id = 'horasChip'; el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:900;background:#003087;color:#fff;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25)'; document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'horasChip'; el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:900;background:#003087;color:#fff;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25)'; document.body.appendChild(el); }
 }
 function horasCardHtml(abierta) {
     if (!_horas) return '';
@@ -1875,10 +1936,10 @@ function senceEstadoBadge(a) {
 }
 const senceFechaChile = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 let _senceAdminRows = [];
-async function renderAdminSence(container) {
+async function senceRegistroFecha(container) {
     const hoy = senceFechaChile();
     container.innerHTML = `
-        <div class="page-header"><div><h2>🇨🇱 Asistencia SENCE</h2><p class="breadcrumb">Sesiones de los cursos marcados como SENCE</p></div>
+        <div class="page-header"><div><h2>Registro por fecha</h2><p class="breadcrumb">Todas las sesiones SENCE en un rango de fechas</p></div>
             <div class="flex gap-2 flex-wrap"><button class="btn btn-warning" onclick="senceCerrarHuerfanas()">🧹 Cerrar sesiones huérfanas</button>
             <button class="btn btn-secondary" onclick="senceExportar()">📥 Exportar CSV</button>
             <button class="btn btn-primary" onclick="senceHorasAdmin()">⏱ Horas acumuladas</button></div></div>
@@ -1955,6 +2016,194 @@ async function senceCerrarHuerfanas() {
         hu.forEach(d => { const a = d.data(); b.set(db.collection('senceActivo').doc(a.userId + '__' + a.courseId), { userId: a.userId, courseId: a.courseId, open: false, updatedAt: ts }, { merge: true }); b.update(d.ref, { sessionOpen: false, estadoSesion: 'cerrada', cierreSesion: a.lastSeen || a.inicioSesion || ts, cierreAutomatico: true, cierreRazon: 'Sin actividad', updatedAt: ts }); });
         await b.commit(); toast(`✅ ${hu.length} sesión(es) cerrada(s).`, 'success'); senceCargarAdmin();
     } catch (err) { writeError(err); }
+}
+
+/* ════════════════════════════════════════
+   ADMIN — ASISTENCIA SENCE POR CARPETA DE CURSO
+════════════════════════════════════════ */
+const _asMs = t => (t && t.toMillis ? t.toMillis() : (t instanceof Date ? t.getTime() : 0));
+function asSeg(a, ahora) {
+    const ini = _asMs(a.inicioSesion); if (!ini) return 0;
+    let fin;
+    if (a.sessionOpen === true) { const ls = _asMs(a.lastSeen) || ini; fin = ahora - ls < 600000 ? ahora : ls; }
+    else fin = _asMs(a.cierreSesion) || _asMs(a.lastSeen) || ini;
+    return Math.max(0, Math.floor((fin - ini) / 1000));
+}
+const asFecha = ms => ms ? new Date(ms).toLocaleString('es-CL', { timeZone: 'America/Santiago', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
+const asH = seg => Math.floor(seg / 3600) + ':' + String(Math.floor(seg % 3600 / 60)).padStart(2, '0') + ' h';
+const asCsv = (nombre, filas) => {
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const blob = new Blob(['﻿' + filas.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+    const el = document.createElement('a'); el.href = URL.createObjectURL(blob); el.download = nombre; el.click(); setTimeout(() => URL.revokeObjectURL(el.href), 2000);
+};
+
+async function renderAdminSence(container) {
+    container.innerHTML = `
+        <div class="page-header"><div><h2>Asistencia SENCE</h2><p class="breadcrumb">Registro de conexión y avance de tus alumnos, ordenado por curso</p></div>
+            <div class="flex gap-2 flex-wrap no-print"><button class="btn btn-secondary" onclick="senceCerrarHuerfanas()">🧹 Cerrar sesiones huérfanas</button>
+            <button class="btn btn-secondary" onclick="asTab('carpetas', true)">🔄 Actualizar</button></div></div>
+        <div class="as-tabs"><button class="as-tab on" id="asT_carpetas" onclick="asTab('carpetas')">📁 Carpetas por curso</button><button class="as-tab" id="asT_fecha" onclick="asTab('fecha')">📅 Registro por fecha</button></div>
+        <div id="asBody">${loadingBlock()}</div>`;
+    asTab('carpetas');
+}
+async function asTab(t, force) {
+    ['carpetas', 'fecha'].forEach(x => { const b = document.getElementById('asT_' + x); if (b) b.classList.toggle('on', x === t); });
+    const body = document.getElementById('asBody'); if (!body) return;
+    if (t === 'fecha') return senceRegistroFecha(body);
+    body.innerHTML = loadingBlock();
+    try {
+        const [cs, us, as] = await Promise.all([db.collection('courses').get(), db.collection('users').where('role', '==', 'student').get(), db.collection('senceAttendance').get()]);
+        const ahora = Date.now();
+        const cursos = cs.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.title).localeCompare(String(b.title)));
+        const ses = as.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!cursos.length) { body.innerHTML = '<div class="empty-state card"><div class="icon">📁</div><p>Aún no hay cursos.</p></div>'; return; }
+        body.innerHTML = `<div class="as-folders">${cursos.map(c => {
+            const insc = us.docs.filter(u => (u.data().enrolledCourses || []).includes(c.id));
+            const sc = ses.filter(a => a.courseId === c.id);
+            const enLinea = new Set(sc.filter(a => a.sessionOpen === true && ahora - (_asMs(a.lastSeen) || _asMs(a.inicioSesion)) < 1200000).map(a => a.userId)).size;
+            const req = Math.round((Number(c.horasRequeridas) || 0) * 3600);
+            const seg = {}; sc.forEach(a => seg[a.userId] = (seg[a.userId] || 0) + asSeg(a, ahora));
+            const cumplen = req ? insc.filter(u => (seg[u.id] || 0) >= req).length : 0;
+            const sinCod = !(c.codSence && c.codigoCurso);
+            return `<div class="as-folder ${sinCod ? 'pend' : ''}" onclick="navigate('admin/sence/${c.id}')">
+                <div class="flex justify-between items-center"><span class="ic">📁</span>${c.active === false ? '<span class="chip x">Inactivo</span>' : sinCod ? '<span class="chip o">Falta código SENCE</span>' : '<span class="chip g">Activo</span>'}</div>
+                <h4>${escHtml(c.title || 'Curso')}</h4>
+                <div style="font-size:12.5px;color:var(--text-mid)">${c.codSence ? 'CodSENCE ' + escHtml(c.codSence) : 'Sin CodSENCE'}${c.horasRequeridas ? ' · ' + escHtml(String(c.horasRequeridas)) + ' h requeridas' : ''}</div>
+                <div class="as-mini"><div><b>${insc.length}</b><span>Inscritos</span></div><div><b>${enLinea}</b><span>En línea</span></div><div><b>${cumplen}</b><span>Cumplen horas</span></div></div>
+            </div>`; }).join('')}</div>`;
+    } catch (e) { body.innerHTML = errorBlock(e); }
+}
+
+async function renderAdminSenceCourse(container, courseId) {
+    container.innerHTML = loadingBlock();
+    try {
+        const [cDoc, us, as, lv, ls, qz, qr] = await Promise.all([
+            db.collection('courses').doc(courseId).get(),
+            db.collection('users').where('enrolledCourses', 'array-contains', courseId).get(),
+            db.collection('senceAttendance').where('courseId', '==', courseId).get(),
+            db.collection('leccionesVistas').where('courseId', '==', courseId).get(),
+            db.collection('lessons').where('courseId', '==', courseId).get(),
+            db.collection('quizzes').where('courseId', '==', courseId).get(),
+            db.collection('quizResults').where('courseId', '==', courseId).get()
+        ]);
+        if (!cDoc.exists) { container.innerHTML = '<div class="empty-state card"><p>Curso no encontrado.</p></div>'; return; }
+        const c = { id: courseId, ...cDoc.data() }, ahora = Date.now();
+        const req = Math.round((Number(c.horasRequeridas) || 0) * 3600);
+        const lecciones = ls.docs.filter(d => d.data().active !== false).map(d => d.id);
+        const quizzes = qz.docs.filter(d => d.data().active !== false).map(d => ({ id: d.id, title: d.data().title }));
+        const ses = as.docs.map(d => ({ id: d.id, ...d.data() })).filter(a => a.estadoSesion !== 'pendiente' || a.sessionOpen);
+        const todas = as.docs.map(d => ({ id: d.id, ...d.data() }));
+        const vistas = {}; lv.docs.forEach(d => { const x = d.data(); (vistas[x.userId] = vistas[x.userId] || new Set()).add(x.lessonId); });
+        const resultados = qr.docs.map(d => d.data());
+        const rows = us.docs.filter(d => d.data().role === 'student').map(d => {
+            const u = { uid: d.id, ...d.data() };
+            const mis = ses.filter(a => a.userId === u.uid);
+            const seg = mis.reduce((t, a) => t + asSeg(a, ahora), 0);
+            const abierta = mis.find(a => a.sessionOpen === true) || null;
+            const vivo = abierta && ahora - (_asMs(abierta.lastSeen) || _asMs(abierta.inicioSesion)) < 1200000;
+            const lecOk = lecciones.filter(id => vistas[u.uid] && vistas[u.uid].has(id)).length;
+            const mejor = {}; let intentos = 0;
+            resultados.filter(r => r.userId === u.uid).forEach(r => { intentos++; if (!(r.quizId in mejor) || r.percentage > mejor[r.quizId]) mejor[r.quizId] = r.percentage; });
+            const aprobado = quizzes.length > 0 && quizzes.every(q => (mejor[q.id] || 0) >= 60);
+            const mejorPct = Object.keys(mejor).length ? Math.max(...Object.values(mejor)) : null;
+            const ultima = Math.max(0, ...mis.map(a => Math.max(_asMs(a.cierreSesion), _asMs(a.lastSeen), _asMs(a.inicioSesion))));
+            const horasOk = req > 0 ? seg >= req : true, lecTodas = lecciones.length ? lecOk >= lecciones.length : true;
+            const errSolo = !mis.length && todas.some(a => a.userId === u.uid && a.estadoSesion === 'error');
+            let estado, chip;
+            if (vivo) { estado = 'enlinea'; chip = '<span class="chip b live"><span class="dot"></span>En línea</span>'; }
+            else if (aprobado) { estado = 'aprobado'; chip = '<span class="chip g">🎓 Examen aprobado</span>'; }
+            else if (abierta) { estado = 'sinsenal'; chip = '<span class="chip o">Sesión abierta sin señal</span>'; }
+            else if (horasOk && lecTodas && seg > 0) { estado = 'listo'; chip = '<span class="chip g">Listo para examen</span>'; }
+            else if (errSolo) { estado = 'error'; chip = '<span class="chip r">Error SENCE</span>'; }
+            else if (seg > 0) { estado = 'curso'; chip = '<span class="chip x">En curso</span>'; }
+            else { estado = 'sin'; chip = '<span class="chip x">Sin ingresar</span>'; }
+            return { u, vivo: !!vivo, seg, abierta, lecOk, mejorPct, intentos, aprobado, ultima, estado, chip, sesiones: mis };
+        }).sort((a, b) => String(a.u.name).localeCompare(String(b.u.name)));
+        window._as = { c, req, rows, ses: ses.sort((a, b) => _asMs(b.inicioSesion) - _asMs(a.inicioSesion)), lecciones: lecciones.length, quizzes, ahora };
+        const n = rows.length, enLinea = rows.filter(r => r.vivo).length, horas = rows.filter(r => req && r.seg >= req).length, apro = rows.filter(r => r.aprobado).length, sin = rows.filter(r => r.estado === 'sin').length;
+        container.innerHTML = `
+            <div class="page-header"><div><h2>📁 ${escHtml(c.title || 'Curso')}</h2>
+                <p class="breadcrumb"><a href="#admin/sence">Asistencia SENCE</a> / ${escHtml(c.title || '')}</p>
+                <div class="as-head">${c.codSence ? `<span class="chip x">CodSENCE ${escHtml(c.codSence)}</span>` : '<span class="chip o">Sin CodSENCE</span>'}${c.codigoCurso ? `<span class="chip x">Código curso ${escHtml(c.codigoCurso)}</span>` : ''}<span class="chip x">⏱ ${c.horasRequeridas ? escHtml(String(c.horasRequeridas)) + ' h requeridas' : 'Sin horas definidas'}</span><span class="chip x">📄 ${lecciones.length} lecciones</span></div></div>
+                <div class="flex gap-2 flex-wrap no-print"><button class="btn btn-secondary" onclick="navigate('admin/sence')">← Carpetas</button><button class="btn btn-secondary" onclick="window.print()">🖨 Imprimir</button><button class="btn btn-secondary" onclick="renderAdminSenceCourse(document.getElementById('mainContent') || document.querySelector('.main-content') || container0, '${courseId}')" id="asRefresh">🔄 Actualizar</button></div></div>
+            <div class="stats-grid">
+                <div class="stat-card kpi"><div class="stat-icon">👥</div><div class="stat-value">${n}</div><div class="stat-label">Inscritos</div></div>
+                <div class="stat-card kpi info"><div class="stat-icon">🟢</div><div class="stat-value">${enLinea}</div><div class="stat-label">En línea ahora</div></div>
+                <div class="stat-card kpi"><div class="stat-icon">⏱</div><div class="stat-value">${horas}<span style="font-size:14px;color:var(--text-light)">/${n}</span></div><div class="stat-label">Cumplieron horas</div></div>
+                <div class="stat-card kpi"><div class="stat-icon">🎓</div><div class="stat-value">${apro}<span style="font-size:14px;color:var(--text-light)">/${n}</span></div><div class="stat-label">Examen aprobado</div></div>
+                <div class="stat-card kpi warn"><div class="stat-icon">⚠️</div><div class="stat-value">${sin}</div><div class="stat-label">Sin ingresar</div></div>
+            </div>
+            <div class="as-tabs"><button class="as-tab on" id="asC_alumnos" onclick="asCursoTab('alumnos')">👥 Alumnos</button><button class="as-tab" id="asC_sesiones" onclick="asCursoTab('sesiones')">🕒 Sesiones</button></div>
+            <div id="asCBody"></div>`;
+        window._asHost = container;
+        const rb = document.getElementById('asRefresh'); if (rb) rb.onclick = () => renderAdminSenceCourse(window._asHost, courseId);
+        asCursoTab('alumnos');
+    } catch (e) { container.innerHTML = errorBlock(e); }
+}
+function asCursoTab(t, uid) {
+    ['alumnos', 'sesiones'].forEach(x => { const b = document.getElementById('asC_' + x); if (b) b.classList.toggle('on', x === t); });
+    const host = document.getElementById('asCBody'); if (!host || !window._as) return;
+    if (t === 'sesiones') return asRenderSesiones(host, uid || '');
+    host.innerHTML = `<div class="toolbar no-print"><input id="asQ" placeholder="🔍 Buscar por nombre, RUT o correo" oninput="asFiltrarAlumnos()">
+        <select id="asE" onchange="asFiltrarAlumnos()"><option value="">Todos los estados</option><option value="enlinea">En línea</option><option value="listo">Listo para examen</option><option value="aprobado">Examen aprobado</option><option value="curso">En curso</option><option value="sin">Sin ingresar</option><option value="sinsenal">Sesión sin señal</option><option value="error">Error SENCE</option></select>
+        <button class="btn btn-secondary" onclick="asCsvAlumnos()">📥 Exportar CSV</button></div><div id="asTabla"></div>`;
+    asFiltrarAlumnos();
+}
+function asFiltrarAlumnos() {
+    const A = window._as, q = (document.getElementById('asQ') || {}).value || '', e = (document.getElementById('asE') || {}).value || '';
+    const ql = q.trim().toLowerCase();
+    const list = A.rows.filter(r => (!e || (e === 'enlinea' ? r.vivo : e === 'aprobado' ? r.aprobado : r.estado === e)) && (!ql || [r.u.name, r.u.rut, r.u.email].some(x => String(x || '').toLowerCase().includes(ql))));
+    const host = document.getElementById('asTabla'); if (!host) return;
+    if (!list.length) { host.innerHTML = '<div class="empty-state card"><div class="icon">📭</div><p>Sin alumnos para este filtro.</p></div>'; return; }
+    host.innerHTML = `<div class="card" style="padding:0"><div class="table-wrap"><table class="as-table"><thead><tr><th>Alumno</th><th>RUT</th><th>Horas conectado</th><th>Lecciones</th><th>Examen</th><th>Última<br>conexión</th><th>Estado</th><th class="no-print">Acciones</th></tr></thead><tbody>
+        ${list.map(r => { const pct = A.req ? Math.min(100, Math.floor(r.seg * 100 / A.req)) : 0; const i = A.rows.indexOf(r);
+            return `<tr><td><div class="as-who" style="min-width:130px"><strong>${escHtml(r.u.name || 'Sin nombre')}</strong><br><small>${escHtml(r.u.email || '')}</small></div></td>
+            <td style="font-family:'DM Mono',monospace;font-size:12.5px;white-space:nowrap">${escHtml(r.u.rut || '—')}</td>
+            <td><div style="font-size:12.5px;margin-bottom:4px;white-space:nowrap"><strong>${asH(r.seg)}</strong>${A.req ? ' <span style="color:var(--text-light)">/ ' + Math.round(A.req / 3600 * 10) / 10 + ' h</span>' : ''}</div>${A.req ? `<div class="as-bar ${pct >= 100 ? 'done' : ''}"><span style="width:${pct}%"></span></div>` : ''}</td>
+            <td>${A.lecciones ? `${r.lecOk}/${A.lecciones}` : '—'}</td>
+            <td style="white-space:nowrap">${r.mejorPct == null ? '<span style="color:var(--text-light)">—</span>' : `<strong>${r.mejorPct}%</strong> ${r.aprobado ? '✅' : ''}<br><small style="color:var(--text-light)">${r.intentos} intento${r.intentos === 1 ? '' : 's'}</small>`}</td>
+            <td style="font-size:12.5px;white-space:nowrap">${asFecha(r.ultima)}</td><td>${r.chip}</td>
+            <td class="as-act no-print" style="white-space:nowrap"><button title="Ver sesiones" onclick="asCursoTab('sesiones','${r.u.uid}')">🕒</button>${A.quizzes.length ? `<button title="Dar intento extra de examen" onclick="asIntentoExtra(${i})">➕</button>` : ''}${r.abierta ? `<button title="Cerrar sesión abierta (registro interno)" onclick="asCerrarSesion(${i})">⛔</button>` : ''}</td></tr>`; }).join('')}
+        </tbody></table></div></div><p style="font-size:12px;color:var(--text-light);margin-top:8px">${list.length} de ${A.rows.length} alumnos. Las horas cuentan solo mientras la sesión SENCE está abierta.</p>`;
+}
+function asRenderSesiones(host, uid) {
+    const A = window._as; const u = uid ? A.rows.find(r => r.u.uid === uid) : null;
+    const list = A.ses.filter(a => !uid || a.userId === uid);
+    host.innerHTML = `<div class="toolbar no-print">${u ? `<span class="chip b" style="align-self:center">Alumno: ${escHtml(u.u.name || '')}</span><button class="btn btn-sm btn-secondary" onclick="asCursoTab('sesiones')">Ver todos</button>` : ''}<span style="flex:1"></span><button class="btn btn-secondary" onclick="asCsvSesiones('${uid || ''}')">📥 Exportar CSV</button></div>
+        ${list.length ? `<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr><th>Alumno</th><th>RUN</th><th>Inicio</th><th>Cierre</th><th>Duración</th><th>ID sesión SENCE</th><th>Estado</th></tr></thead><tbody>
+        ${list.map(a => `<tr><td>${escHtml(a.userName || a.userEmail || a.userId)}</td><td style="font-family:'DM Mono',monospace;font-size:12.5px">${escHtml(a.runAlumno || '—')}</td><td>${asFecha(_asMs(a.inicioSesion))}</td><td>${a.cierreSesion ? asFecha(_asMs(a.cierreSesion)) : (a.sessionOpen ? '<span class="chip b live"><span class="dot"></span>Activa</span>' : '—')}</td><td>${fmtHM(asSeg(a, A.ahora))}</td><td style="font-family:'DM Mono',monospace;font-size:12px">${escHtml(a.idSesionSence || '—')}${a.simulado ? ' <span class="chip x">prueba</span>' : ''}</td><td>${senceEstadoBadge(a)}</td></tr>`).join('')}
+        </tbody></table></div></div>` : '<div class="empty-state card"><div class="icon">📭</div><p>Sin sesiones registradas.</p></div>'}`;
+}
+function asCsvAlumnos() {
+    const A = window._as;
+    asCsv('asistencia-' + String(A.c.title || 'curso').replace(/[^\w]+/g, '_') + '.csv', [['Alumno', 'RUT', 'Correo', 'Horas conectado', 'Horas requeridas', 'Avance horas %', 'Lecciones completadas', 'Mejor examen %', 'Intentos', 'Última conexión', 'Estado']].concat(A.rows.map(r => [r.u.name, r.u.rut, r.u.email, (r.seg / 3600).toFixed(2), (A.req / 3600).toFixed(2), A.req ? Math.min(100, Math.floor(r.seg * 100 / A.req)) : '', r.lecOk + '/' + A.lecciones, r.mejorPct == null ? '' : r.mejorPct, r.intentos, asFecha(r.ultima), r.estado])));
+}
+function asCsvSesiones(uid) {
+    const A = window._as;
+    asCsv('sesiones-' + String(A.c.title || 'curso').replace(/[^\w]+/g, '_') + '.csv', [['Alumno', 'RUN', 'Inicio', 'Cierre', 'Duración (h)', 'ID sesión SENCE', 'Estado']].concat(A.ses.filter(a => !uid || a.userId === uid).map(a => [a.userName || a.userEmail, a.runAlumno, asFecha(_asMs(a.inicioSesion)), a.cierreSesion ? asFecha(_asMs(a.cierreSesion)) : '', (asSeg(a, A.ahora) / 3600).toFixed(2), a.idSesionSence || '', a.sessionOpen ? 'Abierta' : (a.estadoSesion || '')])));
+}
+async function asIntentoExtra(i) {
+    const A = window._as, r = A.rows[i]; if (!r) return;
+    let quiz = A.quizzes[0];
+    if (A.quizzes.length > 1) {
+        const n = prompt('¿De qué examen?\n' + A.quizzes.map((q, k) => (k + 1) + ') ' + q.title).join('\n'), '1'); if (!n) return;
+        quiz = A.quizzes[Number(n) - 1]; if (!quiz) return toast('⚠️ Opción no válida.');
+    }
+    const motivo = prompt(`Intento extra para ${r.u.name} en «${quiz.title}».\nMotivo (opcional):`, ''); if (motivo === null) return;
+    try {
+        await db.collection('quizExtraAttempts').add({ userId: r.u.uid, quizId: quiz.id, assignedBy: currentUser.uid, assignedByName: currentUser.displayName || currentUser.email, reason: motivo.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        toast('✅ Intento extra asignado.', 'success');
+    } catch (e) { writeError(e); }
+}
+async function asCerrarSesion(i) {
+    const A = window._as, r = A.rows[i]; if (!r || !r.abierta) return;
+    if (!confirm(`¿Cerrar la sesión abierta de ${r.u.name} en el registro interno?\n(No cierra la sesión en SENCE; úsalo solo si quedó colgada.)`)) return;
+    try {
+        const a = r.abierta, ts = firebase.firestore.FieldValue.serverTimestamp(), b = db.batch();
+        b.set(db.collection('senceActivo').doc(a.userId + '__' + a.courseId), { userId: a.userId, courseId: a.courseId, open: false, updatedAt: ts }, { merge: true });
+        b.update(db.collection('senceAttendance').doc(a.id), { sessionOpen: false, estadoSesion: 'cerrada', cierreSesion: a.lastSeen || a.inicioSesion || ts, cierreAutomatico: true, cierreRazon: 'Cerrada por administración', updatedAt: ts });
+        await b.commit(); toast('✅ Sesión cerrada.', 'success'); renderAdminSenceCourse(window._asHost, A.c.id);
+    } catch (e) { writeError(e); }
 }
 
 /* ════════════════════════════════════════
@@ -2206,6 +2455,7 @@ function handleRoute() {
         else if (hash === 'admin/students')                                       renderAdminStudents(main);
         else if (hash === 'admin/results')                                        renderAdminResults(main);
         else if (hash === 'admin/sence')                                          renderAdminSence(main);
+        else if (hash.match(/^admin\/sence\/([^/]+)$/))                           renderAdminSenceCourse(main, RegExp.$1);
         else main.innerHTML = noAccess();
     } else if (currentRole === 'student') {
         if (hash === '' || hash === 'student' || hash === 'welcome')                              renderWelcomePage(main);
@@ -2233,7 +2483,7 @@ function handleRoute() {
         'student/courses':'📚 Mis Cursos',
         'student/results':'📊 Mis Resultados'
     };
-    document.getElementById('topbarTitle').textContent = titles[hash] || 'INASEP LMS';
+    document.getElementById('topbarTitle').textContent = titles[hash] || (hash.startsWith('admin/sence/') ? '🇨🇱 Asistencia SENCE — Carpeta del curso' : 'INASEP SENCE Online');
 }
 
 function noAccess() {
@@ -2840,6 +3090,15 @@ function showQuizModal(courseId, quizData = null) {
             <input type="number" id="quizMinutos" min="0" max="600" step="1" value="${isEdit && quizData.minutos != null ? Number(quizData.minutos) : 30}">
             <small style="color:var(--text-mid)">0 = sin límite. Este tiempo es adicional a las horas de conexión del curso y lo controla el servidor.</small>
         </div>
+        <div class="card" style="background:var(--green-50);border:1px dashed var(--green-300);margin-bottom:12px;padding:12px 14px">
+            <strong style="font-size:13.5px">📥 Subir preguntas desde Excel</strong>
+            <p style="font-size:12.5px;color:var(--text-mid);margin:4px 0 8px">Columnas: <b>Pregunta</b>, <b>Respuesta</b> (Verdadero/Falso, V/F) y <b>Explicación</b> (opcional). Se agregan a las que ya tengas en el formulario.</p>
+            <div class="flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('quizXlsx').click()">📂 Elegir archivo Excel/CSV</button>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="quizPlantillaXlsx()">⬇ Descargar plantilla</button>
+            </div>
+            <input type="file" id="quizXlsx" accept=".xlsx,.xls,.csv" style="display:none" onchange="quizImportarXlsx(this)">
+        </div>
         <div id="quizQuestionsContainer">${qHtml}</div>
         <button class="btn btn-sm btn-outline mb-2" style="margin-bottom:12px" onclick="addQuizQuestion()">+ Agregar Pregunta</button>
         <div class="modal-actions">
@@ -2859,7 +3118,48 @@ function quizQuestionHtml(q, i, total) {
             <label><input type="radio" name="q${i}" value="true"  ${q.correctAnswer === true  ? 'checked' : ''}> Verdadero</label>
             <label><input type="radio" name="q${i}" value="false" ${q.correctAnswer === false ? 'checked' : ''}> Falso</label>
         </div>
+        <input type="text" class="quiz-q-exp" value="${escHtml(q.explanation || '')}" maxlength="500" placeholder="Explicación (opcional): se muestra al alumno después de rendir" style="margin-top:8px;width:100%;padding:7px 10px;border:2px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px;">
     </div>`;
+}
+
+
+/* ── Importar preguntas desde Excel (Pregunta | Respuesta | Explicación) ── */
+function quizPlantillaXlsx() {
+    if (!window.XLSX) return toast('⚠️ No se pudo cargar el lector de Excel. Revisa tu conexión.');
+    const ws = XLSX.utils.aoa_to_sheet([['Pregunta', 'Respuesta', 'Explicación'], ['Ejemplo: El extintor de CO2 sirve para fuegos eléctricos.', 'Verdadero', 'Opcional: por qué es verdadero.']]);
+    ws['!cols'] = [{ wch: 70 }, { wch: 12 }, { wch: 50 }];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Hoja1'); XLSX.writeFile(wb, 'plantilla-preguntas.xlsx');
+}
+async function quizImportarXlsx(input) {
+    const f = input.files && input.files[0]; input.value = '';
+    if (!f) return;
+    if (!window.XLSX) return toast('⚠️ No se pudo cargar el lector de Excel. Revisa tu conexión.');
+    try {
+        const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', blankrows: false });
+        const norm = v => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+        let ini = 0, cP = 0, cR = 1, cE = 2;
+        const h = (rows[0] || []).map(norm);
+        if (h.some(x => x.startsWith('pregunta'))) {
+            ini = 1; cP = h.findIndex(x => x.startsWith('pregunta')); const r = h.findIndex(x => x.startsWith('respuesta')); const e = h.findIndex(x => x.startsWith('explicaci'));
+            if (r >= 0) cR = r; if (e >= 0) cE = e; else cE = -1;
+        }
+        const ok = [], malas = [];
+        rows.slice(ini).forEach((r, i) => {
+            const q = String(r[cP] == null ? '' : r[cP]).trim(); if (!q) return;
+            const a = norm(r[cR]);
+            const v = ['verdadero', 'v', 'true', '1', 'si', 'x'].includes(a) ? true : ['falso', 'f', 'false', '0', 'no'].includes(a) ? false : null;
+            if (v === null) { malas.push(i + 1 + ini); return; }
+            ok.push({ question: q.slice(0, 1000), correctAnswer: v, explanation: cE >= 0 ? String(r[cE] == null ? '' : r[cE]).trim().slice(0, 500) : '' });
+        });
+        if (!ok.length) return toast('⚠️ No se encontraron preguntas válidas. Revisa que la columna Respuesta diga Verdadero o Falso.');
+        const cont = document.getElementById('quizQuestionsContainer'); if (!cont) return;
+        const vacias = [...cont.querySelectorAll('.quiz-question')].filter(d => !d.querySelector('.quiz-q-text').value.trim());
+        if (vacias.length === cont.querySelectorAll('.quiz-question').length) cont.innerHTML = '';
+        ok.forEach(q => { const idx = cont.querySelectorAll('.quiz-question').length; const d = document.createElement('div'); d.innerHTML = quizQuestionHtml(q, idx, idx + 1); cont.appendChild(d.firstElementChild); });
+        cont.querySelectorAll('.quiz-question .btn-danger').forEach(b => b.disabled = false);
+        toast(`✅ ${ok.length} pregunta(s) cargadas${malas.length ? `. Filas ignoradas por respuesta no válida: ${malas.slice(0, 15).join(', ')}` : ''}. Revisa y guarda el examen.`, malas.length ? '' : 'success');
+    } catch (e) { toast('❌ No se pudo leer el archivo: ' + e.message); }
 }
 
 function addQuizQuestion() {
@@ -2888,6 +3188,7 @@ async function saveQuiz(quizId, courseId) {
     const questionDivs = container ? container.querySelectorAll('.quiz-question') : [];
     const questions = [];
     const answers = [];
+    const explanations = [];
     questionDivs.forEach((div, idx) => {
         const text  = div.querySelector('.quiz-q-text')?.value.trim();
         if (!text) return;
@@ -2895,6 +3196,7 @@ async function saveQuiz(quizId, courseId) {
         const correctAnswer = checkedRadio ? (checkedRadio.value === 'true') : true;
         questions.push({ question: text });
         answers.push(correctAnswer);
+        explanations.push(((div.querySelector('.quiz-q-exp') || {}).value || '').trim().slice(0, 500));
     });
 
     const minutos = Math.max(0, Math.min(600, Math.floor(Number(document.getElementById('quizMinutos').value) || 0)));
@@ -2908,7 +3210,7 @@ async function saveQuiz(quizId, courseId) {
     try {
         /* Las respuestas correctas se guardan aparte (quizKeys, solo admin) para que no lleguen al navegador del alumno */
         const qRef = quizId ? db.collection('quizzes').doc(quizId) : db.collection('quizzes').doc();
-        await db.collection('quizKeys').doc(qRef.id).set({ courseId, answers, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        await db.collection('quizKeys').doc(qRef.id).set({ courseId, answers, explanations, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
         if (quizId) {
             await qRef.update(data);
         } else {
@@ -2933,7 +3235,8 @@ async function editQuiz(qId, cId) {
     const [d, k] = await Promise.all([db.collection('quizzes').doc(qId).get(), db.collection('quizKeys').doc(qId).get()]);
     if (!d.exists) return;
     const ans = k.exists ? (k.data().answers || []) : [];
-    const qs = (d.data().questions || []).map((q, i) => (typeof ans[i] === 'boolean' ? { ...q, correctAnswer: ans[i] } : q));
+    const exps = k.exists ? (k.data().explanations || []) : [];
+    const qs = (d.data().questions || []).map((q, i) => ({ ...q, ...(typeof ans[i] === 'boolean' ? { correctAnswer: ans[i] } : {}), explanation: exps[i] || '' }));
     showQuizModal(cId, { id: qId, ...d.data(), questions: qs });
 }
 
@@ -4263,6 +4566,7 @@ async function submitQuiz(quizId, courseId) {
                         Correcta: <strong style="color:#27ae60">${r.correctAnswer ? 'Verdadero' : 'Falso'}</strong>
                         &nbsp;${r.userAnswer === r.correctAnswer ? '✅' : '❌'}
                     </p>
+                    ${r.explicacion ? `<p style="font-size:12.5px;color:var(--text-mid);margin-top:4px">💡 ${escHtml(r.explicacion)}</p>` : ''}
                 </div>`).join('')}
         </div>
         <div class="flex gap-2 justify-center mt-2" style="margin-bottom:32px;">
@@ -4393,6 +4697,7 @@ async function renderStudentQuizResult(container, courseId, quizId) {
                         &nbsp;
                         ${r.userAnswer === r.correctAnswer ? '✅' : '❌'}
                     </p>
+                    ${r.explicacion ? `<p style="font-size:12.5px;color:var(--text-mid);margin-top:4px">💡 ${escHtml(r.explicacion)}</p>` : ''}
                 </div>`).join('')}
         </div>
         <div class="flex gap-2 justify-center mt-2">
